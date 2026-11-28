@@ -1,8 +1,14 @@
 import 'vanilla-cookieconsent/dist/cookieconsent.css';
 import * as CookieConsent from 'vanilla-cookieconsent';
-import { analyticsEnabled, disableAnalytics, enableAnalytics } from './analytics';
+import { GA_ID, analyticsEnabled, disableAnalytics, enableAnalytics } from './analytics';
 
 const PRIVACY_URL = `${import.meta.env.BASE_URL}privacy.html`;
+
+/** GA4 sets `_ga` plus `_ga_<measurement ID without "G-">` (verified with a scan of the live site). */
+const GA_COOKIE = `_ga_${GA_ID.replace(/^G-/, '')}`;
+const DOMAIN = typeof location === 'undefined' ? '' : `.${location.hostname.replace(/^www\./, '')}`;
+
+const tableHeaders = { name: 'Name', domain: 'Domain', duration: 'Duration', description: 'Purpose' };
 
 function sync(): void {
   if (CookieConsent.acceptedCategory('analytics')) enableAnalytics();
@@ -23,7 +29,7 @@ export function startConsent(): void {
     categories: {
       necessary: { enabled: true, readOnly: true },
       analytics: {
-        autoClear: { cookies: [{ name: /^_ga/ }, { name: '_gid' }] },
+        autoClear: { cookies: [{ name: /^_ga/ }] },
       },
     },
     onConsent: sync,
@@ -51,11 +57,25 @@ export function startConsent(): void {
                 title: 'Strictly necessary',
                 description: 'Remembers your cookie choice and your puzzle progress in this browser. Nothing is sent anywhere.',
                 linkedCategory: 'necessary',
+                cookieTable: {
+                  headers: tableHeaders,
+                  body: [
+                    { name: 'cc_cookie', domain: DOMAIN, duration: '6 months', description: 'Your cookie choice' },
+                    { name: 'rb-crossword-v1', domain: 'Local storage', duration: 'Until you clear it', description: 'Your puzzle progress' },
+                  ],
+                },
               },
               {
                 title: 'Analytics',
-                description: 'Google Analytics 4: anonymous visit statistics (pages, country, device). Cookies: _ga, _ga_*.',
+                description: 'Google Analytics 4: anonymous visit statistics (pages, country, device). Deleted if you withdraw consent.',
                 linkedCategory: 'analytics',
+                cookieTable: {
+                  headers: tableHeaders,
+                  body: [
+                    { name: '_ga', domain: DOMAIN, duration: '2 years', description: 'Tells visits apart' },
+                    { name: GA_COOKIE, domain: DOMAIN, duration: '2 years', description: 'Keeps the session state' },
+                  ],
+                },
               },
               {
                 title: 'More information',

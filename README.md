@@ -29,7 +29,7 @@ src/
   lib/consent.ts        cookie banner configuration
   lib/analytics.ts      GA4 loader, enabled/disabled by consent
   components/           board, current clue, clue lists, connections, end panel
-public/privacy.html     privacy notice linked from the banner
+privacy.html            privacy notice linked from the banner (second Vite page)
 tools/generate-grid.py  layout generator for the grids
 ```
 
@@ -70,7 +70,7 @@ Clues can be edited directly in `src/data/puzzles.ts`. Changing answers needs a 
 ## Before going live
 
 - [ ] Real email, LinkedIn and GitHub in `src/data/profile.ts`
-- [ ] Contact email and date in `public/privacy.html`
+- [ ] Contact email and date in `privacy.html`
 - [ ] `GA_MEASUREMENT_ID` repository variable
 - [ ] Repository link in the footer (`profile.github.repo`)
 
