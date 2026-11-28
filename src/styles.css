@@ -44,6 +44,7 @@ h1 span { display: inline-block; }
 .tab[aria-pressed='true'] { color: #fff; border-top-color: #fff; }
 .tab:disabled { color: #77776f; cursor: not-allowed; }
 .cheat { margin-left: auto; font-size: 15px; background: none; border: 0; color: #c9c9c5; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; min-height: 48px; padding: 0; }
+.cheat + .reset { margin-left: 0; }
 .cheat:hover { color: #fff; }
 
 /* Puzzle */

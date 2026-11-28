@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { level1, level2 } from '../data/puzzles';
 import { track } from './analytics';
 import {
@@ -50,6 +50,7 @@ export function useGame() {
   const fill = saved.fill[level];
   const [sel, setSel] = useState<Selection>(() => firstSelection(puzzles[load().level]));
   const [fresh, setFresh] = useState<Set<number>>(() => new Set());
+  const revealTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
     try {
@@ -130,12 +131,25 @@ export function useGame() {
         return { ...s, fill: { ...s.fill, [l]: f } };
       });
     if (reducedMotion()) return put(order);
-    order.forEach((k, i) =>
+    revealTimers.current = order.map((k, i) =>
       setTimeout(() => {
         put([k]);
         setFresh(new Set([k]));
       }, i * 16),
     );
+  };
+
+  const hasProgress =
+    saved.revealed[1] || saved.revealed[2] || Object.keys(saved.fill[1]).length > 0 || Object.keys(saved.fill[2]).length > 0;
+
+  /** Clears both levels and goes back to level 1 (level 2 unlocks only after level 1). */
+  const reset = () => {
+    revealTimers.current.forEach(clearTimeout);
+    revealTimers.current = [];
+    track('reset', { level });
+    setSaved(empty);
+    setFresh(new Set());
+    setSel(firstSelection(puzzles[1]));
   };
 
   return {
@@ -157,6 +171,8 @@ export function useGame() {
     type,
     erase,
     reveal,
+    reset,
+    hasProgress,
     move: (dr: number, dc: number) => setSel(moveFrom(p, sel, dr, dc)),
     jump: (delta: 1 | -1) => setSel(jumpWord(p, fill, sel, delta)),
     flip: () => select(sel.cell, sel.dir === 'across' ? 'down' : 'across'),

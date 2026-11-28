@@ -58,6 +58,16 @@ export default function App() {
                 Or just cheat.
               </button>
             )}
+            {game.hasProgress && (
+              <button
+                className="cheat reset"
+                onClick={() => {
+                  if (window.confirm('Clear both levels and start over?')) game.reset();
+                }}
+              >
+                Start over
+              </button>
+            )}
           </div>
         </div>
       </header>
