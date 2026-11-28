@@ -44,24 +44,10 @@ npm run build      # output in dist/
 
 To try the cookie banner locally, copy `.env.example` to `.env.local` and set a GA4 ID. Without an ID the site sets no optional cookies and shows no banner.
 
-## Deploy on GitHub Pages
+## Deploy
 
-The site lives in `biscolab/biscolab.github.io` and is served at **https://robertobelotti.com**.
 Every push to `main` runs `.github/workflows/deploy.yml`: tests, build, publish to GitHub Pages.
-
-One-time setup (GitHub, repository settings):
-
-1. **Settings > Pages > Build and deployment > Source:** GitHub Actions.
-2. **Verify the domain** (account level, once): github.com/settings/pages > **Add a domain** > `robertobelotti.com`. Add the TXT record GitHub shows (`_github-pages-challenge-biscolab`) in Cloudflare DNS, then click **Verify**. This also releases the domain if another GitHub account claims it ("custom domain is already taken").
-3. **Settings > Pages > Custom domain:** `robertobelotti.com`, then Save and tick **Enforce HTTPS** once the certificate is ready.
-4. **Settings > Environments > github-pages > Deployment branches and tags:** allow `main` (by default only the default branch, `master`, may deploy).
-5. **Settings > Secrets and variables > Actions > Variables:** add `GA_MEASUREMENT_ID` = `G-XXXXXXXXXX`. Without it the site ships with no analytics and no cookie banner.
-
-DNS is on Cloudflare: `robertobelotti.com` and `www` must point to GitHub Pages
-(A `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; `www` CNAME `biscolab.github.io`).
-If the records are proxied (orange cloud), set Cloudflare **SSL/TLS** to **Full**, not Flexible, to avoid redirect loops.
-
-The `CNAME` file in the repository root is kept for reference only: with a GitHub Actions deploy, the custom domain is the one set in Settings > Pages.
+The GA4 measurement ID is read from the repository variable `GA_MEASUREMENT_ID`; without it the site ships with no analytics and no cookie banner.
 
 ## Changing the puzzle
 
